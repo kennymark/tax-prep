@@ -1,36 +1,133 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tax Prep - Finance for Spanish Autónomos
+
+A modern web application for managing personal and business finances, with a focus on tax preparation for Spanish autonomous workers (autónomos).
+
+## Features
+
+- **Dashboard**: Overview of financial metrics and recent transactions
+- **Income Management**: Track and categorize income sources
+- **Expense Tracking**: Monitor and categorize business expenses
+- **Financial Reports**: Generate income statements and category breakdowns
+- **Tax Preparation**: Quarterly Modelo 130 (IRPF) and IVA (Modelo 303) calculations
+- **Invoice Management**: Create and manage invoices with IVA
+- **Contact Management**: Store and manage client information
+- **Dark Mode**: Light and dark theme support
+- **PDF Export**: Export reports and invoices as PDFs
+
+## Tech Stack
+
+- **Framework**: Next.js 16 with App Router
+- **Styling**: Tailwind CSS v4
+- **UI**: shadcn/ui
+- **Database**: Convex
+- **Auth**: Convex + better-auth
+- **Icons**: Lucide Icons
+- **Forms**: React Hook Form
+- **Dates**: date-fns
+- **Notifications**: Sonner
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Node.js 20+
+- npm or pnpm
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. **Clone and install dependencies**
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   ```bash
+   npm install
+   ```
 
-## Learn More
+2. **Initialize Convex**
 
-To learn more about Next.js, take a look at the following resources:
+   ```bash
+   npx convex dev
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   Log in to Convex when prompted. This will create a new project and generate the `_generated` folder.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+3. **Set environment variables**
 
-## Deploy on Vercel
+   Copy `.env.local.example` to `.env.local` and fill in the values from the Convex dashboard. Then set the auth secret:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+   ```bash
+   npx convex env set BETTER_AUTH_SECRET=$(openssl rand -base64 32)
+   npx convex env set SITE_URL http://localhost:3000
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+4. **Run the development server**
+
+   ```bash
+   npm run dev
+   ```
+
+   Open [http://localhost:3000](http://localhost:3000).
+
+### Troubleshooting: "HTTP actions not enabled"
+
+If you see "This Convex deployment does not have HTTP actions enabled" when signing up:
+
+1. **Ensure Convex is running and deployed** – In a separate terminal, run:
+   ```bash
+   npx convex dev
+   ```
+   Wait until it shows "Convex functions ready" with no errors.
+
+2. **Verify HTTP actions are deployed** – Open `https://<your-deployment>.convex.site/health` in your browser (replace with your `NEXT_PUBLIC_CONVEX_SITE_URL`). You should see `{"ok":true}`. If you get an error, the HTTP router wasn't deployed.
+
+3. **Force a fresh deploy** – Stop `npx convex dev`, then run:
+   ```bash
+   npx convex deploy
+   ```
+   This pushes all functions including the HTTP router.
+
+### First Run
+
+1. Sign up for an account
+2. Add income and expense entries
+3. Create contacts for invoicing
+4. Generate invoices and view tax summaries
+
+## Deployment
+
+### Convex (Backend)
+
+1. **Create a production deployment** in the [Convex Dashboard](https://dashboard.convex.dev)
+2. **Deploy your Convex functions**:
+   ```bash
+   npx convex deploy
+   ```
+3. **Set production environment variables** in the Convex Dashboard (Settings → Environment Variables):
+   - `BETTER_AUTH_SECRET` – generate with `openssl rand -base64 32`
+   - `SITE_URL` – your production URL (e.g. `https://your-app.vercel.app`)
+
+### Vercel (Frontend)
+
+1. **Push your code** to GitHub (or another Git provider)
+2. **Import the project** in [Vercel](https://vercel.com) and connect your repo
+3. **Add environment variables** in Vercel (Project Settings → Environment Variables):
+   - `NEXT_PUBLIC_CONVEX_URL` – from Convex Dashboard (Production deployment URL)
+   - `NEXT_PUBLIC_CONVEX_SITE_URL` – same URL but with `.site` instead of `.cloud` (e.g. `https://xxx.convex.site`)
+   - `NEXT_PUBLIC_SITE_URL` – your Vercel URL (e.g. `https://your-app.vercel.app`)
+4. **Optional: Auto-deploy Convex on push** – add `CONVEX_DEPLOY_KEY` (from Convex Dashboard → Settings → Deploy Key) to Vercel, and set the build command to:
+   ```bash
+   npx convex deploy --cmd 'npm run build'
+   ```
+   This deploys Convex before each Vercel build.
+
+---
+
+## Spain Tax Reference (Autónomo)
+
+| Form       | Purpose              | Deadline                          |
+| ---------- | -------------------- | --------------------------------- |
+| Modelo 130 | Quarterly IRPF       | Q1: Apr 20, Q2: Jul 20, Q3: Oct 20, Q4: Jan 30 |
+| Modelo 303 | Quarterly IVA        | Same as Modelo 130                |
+| Modelo 100 | Annual IRPF return   | April–June                        |
+
+## License
+
+MIT
