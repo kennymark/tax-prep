@@ -10,7 +10,7 @@ export default async function DashboardPage() {
   return (
     <div className="p-6 md:p-8 space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <h1 className="text-2xl font-bold">Dashboard</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
         <div className="flex gap-2">
           <Button asChild size="sm">
             <Link href="/dashboard/income-statement">

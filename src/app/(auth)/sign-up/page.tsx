@@ -49,8 +49,8 @@ export default function SignUpPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
-      <Card className="w-full max-w-md">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-[radial-gradient(ellipse_at_top_left,var(--accent)_0%,transparent_50%)]">
+      <Card className="w-full max-w-md border-border/80">
         <CardHeader>
           <CardTitle>Create Account</CardTitle>
           <CardDescription>

@@ -49,10 +49,10 @@ function NavLinks({ pathname, onLinkClick }: { pathname: string; onLinkClick?: (
           href={item.href}
           onClick={onLinkClick}
           className={cn(
-            "flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors",
+            "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all",
             pathname === item.href
-              ? "bg-primary text-primary-foreground"
-              : "hover:bg-muted"
+              ? "bg-sidebar-accent text-sidebar-accent-foreground shadow-sm"
+              : "hover:bg-sidebar-accent/50 text-sidebar-foreground/80 hover:text-sidebar-foreground"
           )}
         >
           <item.icon className="h-4 w-4" />
@@ -70,11 +70,13 @@ export function Sidebar() {
 
   return (
     <>
-    <aside className="hidden md:flex flex-col w-64 border-r bg-card min-h-screen">
-      <div className="p-4 border-b">
-        <Link href="/dashboard" className="font-semibold text-lg">
+    <aside className="hidden md:flex flex-col w-64 border-r border-sidebar-border bg-sidebar min-h-screen">
+      <div className="relative p-5 border-b border-sidebar-border">
+        <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary rounded-r-full" />
+        <Link href="/dashboard" className="font-semibold text-lg tracking-tight text-sidebar-foreground hover:text-primary transition-colors">
           Tax Prep
         </Link>
+        <p className="text-xs text-muted-foreground mt-1">Finance for Autónomos</p>
       </div>
       <nav className="flex-1 p-4 space-y-1">
         <NavLinks pathname={pathname} />
