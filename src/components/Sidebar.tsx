@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import {
@@ -12,6 +13,7 @@ import {
   Receipt,
   BarChart3,
   Calculator,
+  Settings,
   LogOut,
   Menu,
   Moon,
@@ -30,20 +32,23 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { useTheme } from "next-themes";
+import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 
-const navItems = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/dashboard/income-statement", label: "Income Statement", icon: FileText },
-  { href: "/dashboard/invoices", label: "Invoices", icon: Receipt },
-  { href: "/dashboard/contacts", label: "Contacts", icon: Users },
-  { href: "/dashboard/reports", label: "Reports", icon: BarChart3 },
-  { href: "/dashboard/tax", label: "Tax", icon: Calculator },
+const navKeys = [
+  { href: "/dashboard", key: "dashboard", icon: LayoutDashboard },
+  { href: "/dashboard/income-statement", key: "incomeStatement", icon: FileText },
+  { href: "/dashboard/invoices", key: "invoices", icon: Receipt },
+  { href: "/dashboard/contacts", key: "contacts", icon: Users },
+  { href: "/dashboard/reports", key: "reports", icon: BarChart3 },
+  { href: "/dashboard/tax", key: "tax", icon: Calculator },
+  { href: "/dashboard/settings", key: "settings", icon: Settings },
 ];
 
 function NavLinks({ pathname, onLinkClick }: { pathname: string; onLinkClick?: () => void }) {
+  const t = useTranslations("nav");
   return (
     <>
-      {navItems.map((item) => (
+      {navKeys.map((item) => (
         <Link
           key={item.href}
           href={item.href}
@@ -56,7 +61,7 @@ function NavLinks({ pathname, onLinkClick }: { pathname: string; onLinkClick?: (
           )}
         >
           <item.icon className="h-4 w-4" />
-          {item.label}
+          {t(item.key)}
         </Link>
       ))}
     </>
@@ -67,6 +72,7 @@ export function Sidebar() {
   const pathname = usePathname();
   const { theme, setTheme } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const tNav = useTranslations("nav");
 
   return (
     <>
@@ -81,28 +87,39 @@ export function Sidebar() {
       <nav className="flex-1 p-4 space-y-1">
         <NavLinks pathname={pathname} />
       </nav>
-      <div className="p-4 border-t">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="sm" className="w-full justify-start">
-              <Menu className="h-4 w-4 mr-2" />
-              Menu
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-56">
-            <DropdownMenuItem
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            >
-              Toggle theme
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => authClient.signOut()}
-            >
-              <LogOut className="h-4 w-4 mr-2" />
-              Sign Out
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+      <div className="p-4 border-t space-y-2">
+        <div className="flex items-center gap-2 mb-2">
+          <LocaleSwitcher />
+        </div>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="icon"
+            className="shrink-0 relative"
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            title={theme === "dark" ? "Light mode" : "Dark mode"}
+          >
+            <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+            <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+            <span className="sr-only">Toggle theme</span>
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="sm" className="flex-1 justify-start">
+                <Menu className="h-4 w-4 mr-2" />
+                Menu
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-56">
+              <DropdownMenuItem
+                onClick={() => authClient.signOut()}
+              >
+                <LogOut className="h-4 w-4 mr-2" />
+                {tNav("signOut")}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
     </aside>
 
@@ -117,7 +134,8 @@ export function Sidebar() {
           <nav className="space-y-1">
             <NavLinks pathname={pathname} onLinkClick={() => setMobileOpen(false)} />
           </nav>
-          <div className="mt-8 pt-4 border-t">
+          <div className="mt-8 pt-4 border-t space-y-2">
+            <LocaleSwitcher />
             <Button
               variant="ghost"
               className="w-full justify-start"
@@ -134,7 +152,7 @@ export function Sidebar() {
               onClick={() => authClient.signOut()}
             >
               <LogOut className="h-4 w-4 mr-2" />
-              Sign Out
+              {tNav("signOut")}
             </Button>
           </div>
         </SheetContent>

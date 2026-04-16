@@ -17,54 +17,36 @@ import {
 import { format } from "date-fns";
 import { ArrowLeft, Download } from "lucide-react";
 import { useRef } from "react";
-import { jsPDF } from "jspdf";
-
-function formatCurrency(amount: number) {
-  return new Intl.NumberFormat("es-ES", {
-    style: "currency",
-    currency: "EUR",
-  }).format(amount);
-}
+import { formatCurrency } from "@/lib/pdf";
+import { exportInvoicePdf } from "@/lib/export-pdf";
+import { toast } from "sonner";
 
 export function InvoiceDetail({ id }: { id: string }) {
   const invoice = useQuery(api.invoices.get, {
     id: id as Id<"invoices">,
   });
+  const settings = useQuery(api.settings.get);
   const printRef = useRef<HTMLDivElement>(null);
 
   const handleExportPDF = () => {
     if (!invoice) return;
-    const doc = new jsPDF();
-    doc.setFontSize(20);
-    doc.text("Invoice " + invoice.number, 20, 20);
-    doc.setFontSize(10);
-    doc.text(`Date: ${format(invoice.date, "dd MMM yyyy")}`, 20, 30);
-    doc.text(`Status: ${invoice.status}`, 20, 36);
-    let y = 50;
-    doc.text("Description", 20, y);
-    doc.text("Qty", 120, y);
-    doc.text("Unit Price", 140, y);
-    doc.text("Total", 180, y);
-    y += 6;
-    for (const item of invoice.items) {
-      const total = item.quantity * item.unitPrice;
-      doc.text(item.description.substring(0, 40), 20, y);
-      doc.text(String(item.quantity), 120, y);
-      doc.text(formatCurrency(item.unitPrice), 140, y);
-      doc.text(formatCurrency(total), 180, y);
-      y += 6;
+    try {
+      exportInvoicePdf(
+        {
+          number: invoice.number,
+          date: invoice.date,
+          status: invoice.status,
+          items: invoice.items,
+          subtotal: invoice.subtotal,
+          ivaAmount: invoice.ivaAmount,
+          total: invoice.total,
+        },
+        settings ?? null
+      );
+      toast.success("PDF downloaded");
+    } catch {
+      toast.error("Failed to generate PDF");
     }
-    y += 6;
-    doc.text("Subtotal:", 140, y);
-    doc.text(formatCurrency(invoice.subtotal), 180, y);
-    y += 6;
-    doc.text("IVA (21%):", 140, y);
-    doc.text(formatCurrency(invoice.ivaAmount), 180, y);
-    y += 6;
-    doc.setFont("helvetica", "bold");
-    doc.text("Total:", 140, y);
-    doc.text(formatCurrency(invoice.total), 180, y);
-    doc.save(`invoice-${invoice.number}.pdf`);
   };
 
   if (invoice === undefined) return <div className="animate-pulse">Loading...</div>;

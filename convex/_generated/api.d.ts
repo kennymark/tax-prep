@@ -11,10 +11,12 @@
 import type * as auth from "../auth.js";
 import type * as contacts from "../contacts.js";
 import type * as expenses from "../expenses.js";
+import type * as files from "../files.js";
 import type * as http from "../http.js";
 import type * as income from "../income.js";
 import type * as invoices from "../invoices.js";
 import type * as reports from "../reports.js";
+import type * as settings from "../settings.js";
 import type * as tax from "../tax.js";
 
 import type {
@@ -27,10 +29,12 @@ declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   contacts: typeof contacts;
   expenses: typeof expenses;
+  files: typeof files;
   http: typeof http;
   income: typeof income;
   invoices: typeof invoices;
   reports: typeof reports;
+  settings: typeof settings;
   tax: typeof tax;
 }>;
 

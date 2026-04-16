@@ -1,4 +1,5 @@
 import { mutation, query } from "./_generated/server";
+import type { Id } from "./_generated/dataModel";
 import { v } from "convex/values";
 import { authComponent } from "./auth";
 
@@ -31,6 +32,7 @@ export const create = mutation({
     category: v.string(),
     description: v.string(),
     contactId: v.optional(v.id("contacts")),
+    receiptUrl: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const user = await authComponent.getAuthUser(ctx);
@@ -47,6 +49,7 @@ const incomeEntryValidator = {
   category: v.string(),
   description: v.string(),
   contactId: v.optional(v.id("contacts")),
+  receiptUrl: v.optional(v.string()),
 };
 
 export const createMany = mutation({
@@ -55,7 +58,7 @@ export const createMany = mutation({
   },
   handler: async (ctx, args) => {
     const user = await authComponent.getAuthUser(ctx);
-    const ids: ReturnType<typeof ctx.db.insert>[] = [];
+    const ids: Id<"income">[] = [];
     for (const entry of args.entries) {
       ids.push(
         await ctx.db.insert("income", {
@@ -76,6 +79,7 @@ export const update = mutation({
     category: v.optional(v.string()),
     description: v.optional(v.string()),
     contactId: v.optional(v.id("contacts")),
+    receiptUrl: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const user = await authComponent.getAuthUser(ctx);

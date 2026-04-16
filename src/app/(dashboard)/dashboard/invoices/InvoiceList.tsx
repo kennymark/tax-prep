@@ -15,12 +15,12 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -47,23 +47,28 @@ export function InvoiceList() {
   const createInvoice = useMutation(api.invoices.create);
   const removeInvoice = useMutation(api.invoices.remove);
   const [open, setOpen] = useState(false);
-  const [items, setItems] = useState([{ description: "", quantity: 1, unitPrice: 0 }]);
+  const [items, setItems] = useState(() => [
+    { id: crypto.randomUUID(), description: "", quantity: 1, unitPrice: 0 },
+  ]);
   const [contactId, setContactId] = useState<Id<"contacts"> | "">("");
 
   const addItem = () => {
-    setItems((i) => [...i, { description: "", quantity: 1, unitPrice: 0 }]);
+    setItems((i) => [
+      ...i,
+      { id: crypto.randomUUID(), description: "", quantity: 1, unitPrice: 0 },
+    ]);
   };
 
-  const updateItem = (idx: number, field: string, value: string | number) => {
+  const updateItem = (id: string, field: string, value: string | number) => {
     setItems((i) =>
-      i.map((item, j) =>
-        j === idx ? { ...item, [field]: value } : item
+      i.map((item) =>
+        item.id === id ? { ...item, [field]: value } : item
       )
     );
   };
 
-  const removeItem = (idx: number) => {
-    setItems((i) => i.filter((_, j) => j !== idx));
+  const removeItem = (id: string) => {
+    setItems((i) => i.filter((item) => item.id !== id));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -90,9 +95,9 @@ export function InvoiceList() {
       });
       toast.success("Invoice created");
       setOpen(false);
-      setItems([{ description: "", quantity: 1, unitPrice: 0 }]);
+      setItems([{ id: crypto.randomUUID(), description: "", quantity: 1, unitPrice: 0 }]);
       setContactId("");
-    } catch (err) {
+    } catch {
       toast.error("Failed to create invoice");
     }
   };
@@ -111,18 +116,27 @@ export function InvoiceList() {
 
   return (
     <div className="space-y-4">
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogTrigger asChild>
+      <Sheet
+        open={open}
+        onOpenChange={(o) => {
+          setOpen(o);
+          if (!o) {
+            setItems([{ id: crypto.randomUUID(), description: "", quantity: 1, unitPrice: 0 }]);
+            setContactId("");
+          }
+        }}
+      >
+        <SheetTrigger asChild>
           <Button>
             <Plus className="h-4 w-4 mr-2" />
             Create Invoice
           </Button>
-        </DialogTrigger>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Create Invoice</DialogTitle>
-          </DialogHeader>
-          <form onSubmit={handleSubmit} className="space-y-4">
+        </SheetTrigger>
+        <SheetContent side="right" className="w-full sm:max-w-xl flex flex-col p-0">
+          <SheetHeader className="px-6 pt-6 pb-0 pr-12">
+            <SheetTitle>Create Invoice</SheetTitle>
+          </SheetHeader>
+          <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 px-6 pt-5 overflow-y-auto">
             <div className="space-y-2">
               <Label>Contact</Label>
               <Select
@@ -144,12 +158,12 @@ export function InvoiceList() {
             </div>
             <div className="space-y-2">
               <Label>Line Items</Label>
-              {items.map((item, idx) => (
-                <div key={idx} className="flex gap-2 items-end">
+              {items.map((item) => (
+                <div key={item.id} className="flex gap-2 items-end">
                   <Input
                     placeholder="Description"
                     value={item.description}
-                    onChange={(e) => updateItem(idx, "description", e.target.value)}
+                    onChange={(e) => updateItem(item.id, "description", e.target.value)}
                     className="flex-1"
                   />
                   <Input
@@ -157,7 +171,7 @@ export function InvoiceList() {
                     min={1}
                     value={item.quantity}
                     onChange={(e) =>
-                      updateItem(idx, "quantity", parseInt(e.target.value) || 0)
+                      updateItem(item.id, "quantity", parseInt(e.target.value) || 0)
                     }
                     className="w-20"
                   />
@@ -168,7 +182,7 @@ export function InvoiceList() {
                     placeholder="Price"
                     value={item.unitPrice || ""}
                     onChange={(e) =>
-                      updateItem(idx, "unitPrice", parseFloat(e.target.value) || 0)
+                      updateItem(item.id, "unitPrice", parseFloat(e.target.value) || 0)
                     }
                     className="w-24"
                   />
@@ -176,7 +190,7 @@ export function InvoiceList() {
                     type="button"
                     variant="ghost"
                     size="icon"
-                    onClick={() => removeItem(idx)}
+                    onClick={() => removeItem(item.id)}
                     disabled={items.length === 1}
                   >
                     <Trash2 className="h-4 w-4" />
@@ -187,10 +201,10 @@ export function InvoiceList() {
                 Add line
               </Button>
             </div>
-            <Button type="submit">Create Invoice</Button>
+            <Button type="submit" className="mt-4">Create Invoice</Button>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
       <div className="rounded-md border">
         <Table>

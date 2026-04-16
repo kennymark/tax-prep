@@ -8,6 +8,7 @@ export default defineSchema({
     category: v.string(),
     description: v.string(),
     contactId: v.optional(v.id("contacts")),
+    receiptUrl: v.optional(v.string()),
     userId: v.string(),
   })
     .index("by_user", ["userId"])
@@ -63,4 +64,30 @@ export default defineSchema({
     value: v.number(),
     userId: v.string(),
   }).index("by_user_name", ["userId", "name"]),
+
+  settings: defineTable({
+    userId: v.string(),
+    businessName: v.optional(v.string()),
+    nie: v.optional(v.string()),
+    address: v.optional(v.string()),
+    city: v.optional(v.string()),
+    postalCode: v.optional(v.string()),
+    country: v.optional(v.string()),
+  }).index("by_user", ["userId"]),
+
+  savedReports: defineTable({
+    userId: v.string(),
+    month: v.number(),
+    year: v.number(),
+    incomeTotal: v.number(),
+    expenseTotal: v.number(),
+    netProfit: v.number(),
+    incomeByCategory: v.record(v.string(), v.number()),
+    expenseByCategory: v.record(v.string(), v.number()),
+    createdAt: v.number(),
+    shareToken: v.optional(v.string()),
+  })
+    .index("by_user", ["userId"])
+    .index("by_user_created", ["userId", "createdAt"])
+    .index("by_share_token", ["shareToken"]),
 });

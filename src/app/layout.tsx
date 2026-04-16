@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getMessages } from "next-intl/server";
 import "./globals.css";
 import { ConvexClientProvider } from "@/components/ConvexClientProvider";
 import { getToken } from "@/lib/auth-server";
@@ -23,14 +25,18 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const token = await getToken();
+  const locale = await getLocale();
+  const messages = await getMessages();
   return (
-    <html lang="en" suppressHydrationWarning className={plusJakarta.variable}>
+    <html lang={locale} suppressHydrationWarning className={plusJakarta.variable}>
       <body className="font-sans antialiased">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <ConvexClientProvider initialToken={token}>
-            {children}
-            <Toaster />
-          </ConvexClientProvider>
+          <NextIntlClientProvider locale={locale} messages={messages}>
+            <ConvexClientProvider initialToken={token}>
+              {children}
+              <Toaster />
+            </ConvexClientProvider>
+          </NextIntlClientProvider>
         </ThemeProvider>
       </body>
     </html>

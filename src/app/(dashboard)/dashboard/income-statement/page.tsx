@@ -1,4 +1,4 @@
-import { IncomeStatementClient } from "./IncomeStatementClient";
+import { IncomeStatementList } from "./IncomeStatementList";
 
 export default function IncomeStatementPage() {
   return (
@@ -9,7 +9,7 @@ export default function IncomeStatementPage() {
           Track income and expenses for your tax preparation
         </p>
       </div>
-      <IncomeStatementClient />
+      <IncomeStatementList />
     </div>
   );
 }

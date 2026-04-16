@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useQuery, useMutation } from "convex/react";
+import { useQuery, useMutation, useConvexAuth } from "convex/react";
 import { api } from "convex/_generated/api";
 import type { Id } from "convex/_generated/dataModel";
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -38,7 +39,7 @@ import {
 } from "@/components/ui/select";
 import { INCOME_CATEGORIES, EXPENSE_CATEGORIES } from "@/lib/constants";
 import { format, startOfMonth, endOfMonth } from "date-fns";
-import { Plus, Pencil, Trash2, TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { Plus, Pencil, Trash2, TrendingUp, TrendingDown, Minus, FileText } from "lucide-react";
 import { toast } from "sonner";
 
 const NONE_CONTACT = "__none__";
@@ -57,6 +58,7 @@ type IncomeRow = {
   category: string;
   description: string;
   contactId: Id<"contacts"> | typeof NONE_CONTACT;
+  receiptUrl?: string;
 };
 
 type ExpenseRow = {
@@ -65,6 +67,7 @@ type ExpenseRow = {
   date: string;
   category: string;
   description: string;
+  receiptUrl?: string;
 };
 
 function newIncomeRow(): IncomeRow {
@@ -88,7 +91,15 @@ function newExpenseRow(): ExpenseRow {
   };
 }
 
-export function IncomeStatementClient() {
+export function IncomeStatementList() {
+  const { isAuthenticated, isLoading } = useConvexAuth();
+  if (isLoading || !isAuthenticated) {
+    return <div className="animate-pulse p-6">Loading...</div>;
+  }
+  return <IncomeStatementContent />;
+}
+
+function IncomeStatementContent() {
   const now = new Date();
   const [filterMonth, setFilterMonth] = useState<number | "all">("all");
   const [filterYear, setFilterYear] = useState(now.getFullYear());
@@ -109,6 +120,8 @@ export function IncomeStatementClient() {
   const updateExpense = useMutation(api.expenses.update);
   const removeIncome = useMutation(api.income.remove);
   const removeExpense = useMutation(api.expenses.remove);
+  const generateUploadUrl = useMutation(api.files.generateUploadUrl);
+  const getUrlFromStorageId = useMutation(api.files.getUrlFromStorageId);
   const contacts = useQuery(api.contacts.list, {});
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -129,8 +142,10 @@ export function IncomeStatementClient() {
     date: string;
     category: string;
     description: string;
+    receiptUrl?: string;
   } | null>(null);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const resetModal = () => {
     setIncomeRows([newIncomeRow()]);
@@ -139,7 +154,7 @@ export function IncomeStatementClient() {
 
   const handleModalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
+    setIsSubmitting(true);
     const incomeEntries = incomeRows
       .filter((r) => r.amount !== "" && r.description.trim() !== "")
       .map((r) => ({
@@ -148,6 +163,7 @@ export function IncomeStatementClient() {
         category: r.category,
         description: r.description.trim(),
         contactId: r.contactId === NONE_CONTACT ? undefined : (r.contactId as Id<"contacts">),
+        receiptUrl: r.receiptUrl || undefined,
       }));
 
     const expenseEntries = expenseRows
@@ -157,10 +173,12 @@ export function IncomeStatementClient() {
         date: new Date(r.date).getTime(),
         category: r.category,
         description: r.description.trim(),
+        receiptUrl: r.receiptUrl || undefined,
       }));
 
     if (incomeEntries.length === 0 && expenseEntries.length === 0) {
       toast.error("Add at least one income or one expense.");
+      setIsSubmitting(false);
       return;
     }
 
@@ -173,6 +191,8 @@ export function IncomeStatementClient() {
       resetModal();
     } catch {
       toast.error("Failed to save.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -215,6 +235,7 @@ export function IncomeStatementClient() {
     date: number;
     category: string;
     description: string;
+    receiptUrl?: string;
   }) => {
     setEditingExpenseId(item._id);
     setEditingIncomeId(null);
@@ -223,6 +244,7 @@ export function IncomeStatementClient() {
       date: format(item.date, "yyyy-MM-dd"),
       category: item.category,
       description: item.description,
+      receiptUrl: item.receiptUrl,
     });
     setEditIncomeForm(null);
     setEditDialogOpen(true);
@@ -248,6 +270,7 @@ export function IncomeStatementClient() {
           date: new Date(editExpenseForm.date).getTime(),
           category: editExpenseForm.category,
           description: editExpenseForm.description,
+          receiptUrl: editExpenseForm.receiptUrl,
         });
         toast.success("Expense updated");
       }
@@ -269,6 +292,55 @@ export function IncomeStatementClient() {
     } catch {
       toast.error("Failed to delete");
     }
+  };
+
+  const handleRowReceiptUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    rowId: string,
+    type: "income" | "expense"
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const uploadUrl = await generateUploadUrl();
+      const res = await fetch(uploadUrl, {
+        method: "POST",
+        headers: { "Content-Type": file.type },
+        body: file,
+      });
+      if (!res.ok) throw new Error("Upload failed");
+      const { storageId } = await res.json();
+      const url = await getUrlFromStorageId({ storageId });
+      if (url) {
+        if (type === "income") updateIncomeRow(rowId, { receiptUrl: url });
+        else updateExpenseRow(rowId, { receiptUrl: url });
+        toast.success("Receipt uploaded");
+      }
+    } catch {
+      toast.error("Failed to upload receipt");
+    }
+    e.target.value = "";
+  };
+
+  const handleExpenseReceiptUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !editExpenseForm) return;
+    try {
+      const uploadUrl = await generateUploadUrl();
+      const res = await fetch(uploadUrl, {
+        method: "POST",
+        headers: { "Content-Type": file.type },
+        body: file,
+      });
+      if (!res.ok) throw new Error("Upload failed");
+      const { storageId } = await res.json();
+      const url = await getUrlFromStorageId({ storageId });
+      if (url) setEditExpenseForm((f) => (f ? { ...f, receiptUrl: url } : null));
+      toast.success("Receipt uploaded");
+    } catch {
+      toast.error("Failed to upload receipt");
+    }
+    e.target.value = "";
   };
 
   const handleDeleteExpense = async (id: Id<"expenses">) => {
@@ -387,13 +459,12 @@ export function IncomeStatementClient() {
                         </div>
                         <div className="space-y-2">
                           <Label className="text-sm">Date</Label>
-                          <Input
-                            type="date"
+                          <DatePicker
                             value={row.date}
-                            onChange={(e) => updateIncomeRow(row.id, { date: e.target.value })}
+                            onChange={(date) => updateIncomeRow(row.id, { date })}
                           />
                         </div>
-                        <div className="space-y-2 sm:col-span-2">
+                        <div className="space-y-2">
                           <Label className="text-sm">Category</Label>
                           <Select
                             value={row.category}
@@ -411,15 +482,7 @@ export function IncomeStatementClient() {
                             </SelectContent>
                           </Select>
                         </div>
-                        <div className="space-y-2 sm:col-span-2">
-                          <Label className="text-sm">Description</Label>
-                          <Input
-                            placeholder="Description"
-                            value={row.description}
-                            onChange={(e) => updateIncomeRow(row.id, { description: e.target.value })}
-                          />
-                        </div>
-                        <div className="space-y-2 sm:col-span-2">
+                        <div className="space-y-2">
                           <Label className="text-sm">Contact (optional)</Label>
                           <Select
                             value={row.contactId}
@@ -441,6 +504,43 @@ export function IncomeStatementClient() {
                               ))}
                             </SelectContent>
                           </Select>
+                        </div>
+                        <div className="space-y-2 sm:col-span-2">
+                          <Label className="text-sm">Description</Label>
+                          <Input
+                            placeholder="Description"
+                            value={row.description}
+                            onChange={(e) => updateIncomeRow(row.id, { description: e.target.value })}
+                          />
+                        </div>
+                        <div className="space-y-2 sm:col-span-2">
+                          <Label className="text-sm">Receipt (optional)</Label>
+                          {row.receiptUrl ? (
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <a
+                                href={row.receiptUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-sm text-primary underline flex items-center gap-1"
+                              >
+                                <FileText className="h-4 w-4" /> View receipt
+                              </a>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => updateIncomeRow(row.id, { receiptUrl: "" })}
+                              >
+                                Remove
+                              </Button>
+                            </div>
+                          ) : null}
+                          <Input
+                            type="file"
+                            accept="image/*,.pdf"
+                            className="max-w-[200px]"
+                            onChange={(e) => handleRowReceiptUpload(e, row.id, "income")}
+                          />
                         </div>
                       </div>
                     </div>
@@ -486,10 +586,9 @@ export function IncomeStatementClient() {
                         </div>
                         <div className="space-y-2">
                           <Label className="text-sm">Date</Label>
-                          <Input
-                            type="date"
+                          <DatePicker
                             value={row.date}
-                            onChange={(e) => updateExpenseRow(row.id, { date: e.target.value })}
+                            onChange={(date) => updateExpenseRow(row.id, { date })}
                           />
                         </div>
                         <div className="space-y-2 sm:col-span-2">
@@ -520,6 +619,35 @@ export function IncomeStatementClient() {
                             }
                           />
                         </div>
+                        <div className="space-y-2 sm:col-span-2">
+                          <Label className="text-sm">Receipt (optional)</Label>
+                          {row.receiptUrl ? (
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <a
+                                href={row.receiptUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-sm text-primary underline flex items-center gap-1"
+                              >
+                                <FileText className="h-4 w-4" /> View receipt
+                              </a>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => updateExpenseRow(row.id, { receiptUrl: "" })}
+                              >
+                                Remove
+                              </Button>
+                            </div>
+                          ) : null}
+                          <Input
+                            type="file"
+                            accept="image/*,.pdf"
+                            className="max-w-[200px]"
+                            onChange={(e) => handleRowReceiptUpload(e, row.id, "expense")}
+                          />
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -528,8 +656,8 @@ export function IncomeStatementClient() {
               </div>
 
               <div className="mt-6 pt-5 border-t shrink-0 pb-6">
-                <Button type="submit" className="w-full shadow-sm">
-                  Save income statement
+                <Button type="submit" className="w-full shadow-sm" disabled={isSubmitting}>
+                  {isSubmitting ? "Saving…" : "Save income statement"}
                 </Button>
               </div>
             </form>
@@ -572,34 +700,57 @@ export function IncomeStatementClient() {
               </div>
               <div className="space-y-2">
                 <Label>Date</Label>
-                <Input
-                  type="date"
-                  required
+                <DatePicker
                   value={editIncomeForm.date}
-                  onChange={(e) =>
-                    setEditIncomeForm((f) => (f ? { ...f, date: e.target.value } : null))
+                  onChange={(v) =>
+                    setEditIncomeForm((f) => (f ? { ...f, date: v } : null))
                   }
                 />
               </div>
-              <div className="space-y-2">
-                <Label>Category</Label>
-                <Select
-                  value={editIncomeForm.category}
-                  onValueChange={(v) =>
-                    setEditIncomeForm((f) => (f ? { ...f, category: v } : null))
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {INCOME_CATEGORIES.map((c) => (
-                      <SelectItem key={c} value={c}>
-                        {c}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Category</Label>
+                  <Select
+                    value={editIncomeForm.category}
+                    onValueChange={(v) =>
+                      setEditIncomeForm((f) => (f ? { ...f, category: v } : null))
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {INCOME_CATEGORIES.map((c) => (
+                        <SelectItem key={c} value={c}>
+                          {c}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label>Contact (optional)</Label>
+                  <Select
+                    value={editIncomeForm.contactId}
+                    onValueChange={(v) =>
+                      setEditIncomeForm((f) =>
+                        f ? { ...f, contactId: v as Id<"contacts"> | typeof NONE_CONTACT } : null
+                      )
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={NONE_CONTACT}>None</SelectItem>
+                      {contacts?.map((c) => (
+                        <SelectItem key={c._id} value={c._id}>
+                          {c.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
               <div className="space-y-2">
                 <Label>Description</Label>
@@ -610,29 +761,6 @@ export function IncomeStatementClient() {
                     setEditIncomeForm((f) => (f ? { ...f, description: e.target.value } : null))
                   }
                 />
-              </div>
-              <div className="space-y-2">
-                <Label>Contact (optional)</Label>
-                <Select
-                  value={editIncomeForm.contactId}
-                  onValueChange={(v) =>
-                    setEditIncomeForm((f) =>
-                      f ? { ...f, contactId: v as Id<"contacts"> | typeof NONE_CONTACT } : null
-                    )
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={NONE_CONTACT}>None</SelectItem>
-                    {contacts?.map((c) => (
-                      <SelectItem key={c._id} value={c._id}>
-                        {c.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
               </div>
               <Button type="submit">Update</Button>
             </form>
@@ -653,12 +781,10 @@ export function IncomeStatementClient() {
               </div>
               <div className="space-y-2">
                 <Label>Date</Label>
-                <Input
-                  type="date"
-                  required
+                <DatePicker
                   value={editExpenseForm.date}
-                  onChange={(e) =>
-                    setEditExpenseForm((f) => (f ? { ...f, date: e.target.value } : null))
+                  onChange={(v) =>
+                    setEditExpenseForm((f) => (f ? { ...f, date: v } : null))
                   }
                 />
               </div>
@@ -691,6 +817,40 @@ export function IncomeStatementClient() {
                     setEditExpenseForm((f) => (f ? { ...f, description: e.target.value } : null))
                   }
                 />
+              </div>
+              <div className="space-y-2">
+                <Label>Receipt</Label>
+                {editExpenseForm.receiptUrl ? (
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <a
+                      href={editExpenseForm.receiptUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm text-primary underline flex items-center gap-1"
+                    >
+                      <FileText className="h-4 w-4" /> View receipt
+                    </a>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        setEditExpenseForm((f) => (f ? { ...f, receiptUrl: "" } : null))
+                      }
+                    >
+                      Remove
+                    </Button>
+                  </div>
+                ) : null}
+                <div className="flex items-center gap-2">
+                  <Input
+                    type="file"
+                    accept="image/*,.pdf"
+                    className="max-w-[200px]"
+                    onChange={handleExpenseReceiptUpload}
+                  />
+                  <span className="text-xs text-muted-foreground">Image or PDF</span>
+                </div>
               </div>
               <Button type="submit">Update</Button>
             </form>

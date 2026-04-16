@@ -1,4 +1,4 @@
-import { TaxClient } from "./TaxClient";
+import { TaxList } from "./TaxList";
 
 export default function TaxPage() {
   return (
@@ -7,7 +7,7 @@ export default function TaxPage() {
       <p className="text-muted-foreground">
         Modelo 130 (Quarterly IRPF) and IVA (Modelo 303) summary for Spanish autónomos
       </p>
-      <TaxClient />
+      <TaxList />
     </div>
   );
 }
