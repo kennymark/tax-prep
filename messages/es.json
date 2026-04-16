@@ -80,6 +80,10 @@
     "expensesByCategory": "Gastos por categoría",
     "noIncome": "Sin ingresos en este periodo",
     "noExpenses": "Sin gastos en este periodo",
+    "category": "Categoría",
+    "amount": "Importe",
+    "reportNotFound": "Informe no encontrado o el enlace ya no es público",
+    "period": "Periodo",
     "month": "Mes",
     "quarter": "Trimestre",
     "year": "Año"
@@ -102,14 +106,71 @@
   "settings": {
     "title": "Ajustes",
     "subtitle": "Datos de tu negocio — se usan en facturas y exportaciones PDF",
+    "businessInfoTitle": "Información del negocio",
+    "businessInfoSubtitle": "Aparece en tus exportaciones PDF y facturas.",
     "businessName": "Nombre del negocio",
     "nie": "NIE / NIF",
     "address": "Dirección",
     "city": "Ciudad",
     "postalCode": "Código postal",
     "country": "País",
+    "businessNamePlaceholder": "Nombre comercial o de tu negocio",
+    "niePlaceholder": "p. ej. X1234567L",
+    "addressPlaceholder": "Calle y número",
     "saveSettings": "Guardar ajustes",
     "saved": "Ajustes guardados",
     "failed": "Error al guardar ajustes"
+  },
+  "home": {
+    "subtitle": "Gestiona tus ingresos, gastos y preparación fiscal como autónomo en España. Controla el Modelo 130, el IVA y genera informes.",
+    "signIn": "Iniciar sesión",
+    "signUp": "Crear cuenta"
+  },
+  "auth": {
+    "signInTitle": "Iniciar sesión",
+    "signInSubtitle": "Introduce tus credenciales para acceder a tu cuenta",
+    "email": "Email",
+    "password": "Contraseña",
+    "signInButton": "Iniciar sesión",
+    "signingIn": "Iniciando sesión...",
+    "noAccount": "¿No tienes cuenta?",
+    "signUpLink": "Crear cuenta",
+    "forgotPasswordLink": "¿Has olvidado la contraseña?",
+    "resetSuccess": "Contraseña restablecida correctamente. Ya puedes iniciar sesión.",
+
+    "signUpTitle": "Crear cuenta",
+    "signUpSubtitle": "Regístrate para empezar a gestionar tus finanzas",
+    "name": "Nombre",
+    "namePlaceholder": "Tu nombre",
+    "creatingAccount": "Creando cuenta...",
+    "alreadyHaveAccount": "¿Ya tienes cuenta?",
+    "signInLink": "Iniciar sesión",
+
+    "forgotTitle": "Recuperar contraseña",
+    "forgotSubtitle": "Introduce tu email para recibir un enlace de restablecimiento",
+    "sendResetLink": "Enviar enlace",
+    "sendingLink": "Enviando enlace...",
+    "forgotSuccess": "Si existe una cuenta con este email, se ha enviado un enlace de restablecimiento.",
+    "rememberedPassword": "¿Ya recuerdas tu contraseña?",
+
+    "resetTitle": "Restablecer contraseña",
+    "resetSubtitle": "Elige una nueva contraseña para tu cuenta",
+    "newPassword": "Nueva contraseña",
+    "resetButton": "Restablecer contraseña",
+    "resettingPassword": "Restableciendo contraseña...",
+    "resetInvalidOrExpired": "Este enlace de restablecimiento no es válido o ha caducado.",
+    "resetMissingToken": "Falta el token de restablecimiento o no es válido.",
+    "backToSignIn": "Volver a"
+  },
+  "dashboardPage": {
+    "title": "Panel",
+    "reportIncomeExpenses": "Registrar ingresos y gastos"
+  },
+  "sidebar": {
+    "tagline": "Finanzas para autónomos",
+    "menu": "Menú",
+    "toggleTheme": "Cambiar tema",
+    "lightMode": "Modo claro",
+    "darkMode": "Modo oscuro"
   }
 }

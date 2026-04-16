@@ -12,6 +12,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { format } from "date-fns";
+import { useTranslations } from "next-intl";
 
 function formatCurrency(amount: number) {
   return new Intl.NumberFormat("es-ES", {
@@ -22,6 +23,8 @@ function formatCurrency(amount: number) {
 
 export function PublicReportView({ token }: { token: string }) {
   const report = useQuery(api.reports.getByShareToken, { shareToken: token });
+  const tIncomeStatement = useTranslations("incomeStatement");
+  const tReports = useTranslations("reports");
 
   if (report === undefined) {
     return (
@@ -37,7 +40,7 @@ export function PublicReportView({ token }: { token: string }) {
     return (
       <div className="max-w-2xl mx-auto text-center py-16">
         <h1 className="text-xl font-semibold text-muted-foreground">
-          Report not found or link is no longer public
+          {tReports("reportNotFound")}
         </h1>
       </div>
     );
@@ -52,7 +55,7 @@ export function PublicReportView({ token }: { token: string }) {
     <div className="max-w-2xl mx-auto space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">
-          Income Statement
+          {tIncomeStatement("title")}
         </h1>
         <p className="text-muted-foreground mt-1">{periodLabel}</p>
       </div>
@@ -60,7 +63,7 @@ export function PublicReportView({ token }: { token: string }) {
       <div className="grid gap-4 sm:grid-cols-3">
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm">Income</CardTitle>
+            <CardTitle className="text-sm">{tReports("income")}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-xl font-bold text-green-600 dark:text-green-400">
@@ -70,7 +73,7 @@ export function PublicReportView({ token }: { token: string }) {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm">Expenses</CardTitle>
+            <CardTitle className="text-sm">{tReports("expenses")}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-xl font-bold text-red-600 dark:text-red-400">
@@ -80,7 +83,7 @@ export function PublicReportView({ token }: { token: string }) {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm">Net</CardTitle>
+            <CardTitle className="text-sm">{tIncomeStatement("net")}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-xl font-bold">
@@ -93,14 +96,16 @@ export function PublicReportView({ token }: { token: string }) {
       <div className="grid gap-6 sm:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Income by category</CardTitle>
+            <CardTitle className="text-base">
+              {tReports("incomeByCategory")}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Category</TableHead>
-                  <TableHead className="text-right">Amount</TableHead>
+                  <TableHead>{tReports("category")}</TableHead>
+                  <TableHead className="text-right">{tReports("amount")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -110,7 +115,7 @@ export function PublicReportView({ token }: { token: string }) {
                       colSpan={2}
                       className="text-center text-muted-foreground"
                     >
-                      No income
+                      {tReports("noIncome")}
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -129,14 +134,16 @@ export function PublicReportView({ token }: { token: string }) {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Expenses by category</CardTitle>
+            <CardTitle className="text-base">
+              {tReports("expensesByCategory")}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Category</TableHead>
-                  <TableHead className="text-right">Amount</TableHead>
+                  <TableHead>{tReports("category")}</TableHead>
+                  <TableHead className="text-right">{tReports("amount")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -146,7 +153,7 @@ export function PublicReportView({ token }: { token: string }) {
                       colSpan={2}
                       className="text-center text-muted-foreground"
                     >
-                      No expenses
+                      {tReports("noExpenses")}
                     </TableCell>
                   </TableRow>
                 ) : (

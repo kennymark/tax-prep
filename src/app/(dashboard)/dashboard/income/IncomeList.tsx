@@ -33,6 +33,7 @@ import { INCOME_CATEGORIES } from "@/lib/constants";
 import { format, startOfMonth, endOfMonth } from "date-fns";
 import { Plus, Pencil, Trash2, Filter } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 function formatCurrency(amount: number) {
   return new Intl.NumberFormat("es-ES", {
@@ -42,6 +43,7 @@ function formatCurrency(amount: number) {
 }
 
 export function IncomeList() {
+  const tCommon = useTranslations("common");
   const now = new Date();
   const [filterMonth, setFilterMonth] = useState<number | "all">("all");
   const [filterYear, setFilterYear] = useState(now.getFullYear());
@@ -115,7 +117,7 @@ export function IncomeList() {
       }
       setOpen(false);
       resetForm();
-    } catch (err) {
+    } catch {
       toast.error("Failed to save income");
     }
   };
@@ -149,7 +151,8 @@ export function IncomeList() {
     }
   };
 
-  if (income === undefined) return <div className="animate-pulse">Loading...</div>;
+  if (income === undefined)
+    return <div className="animate-pulse">{tCommon("loading")}</div>;
 
   return (
     <div className="space-y-4">
@@ -189,7 +192,13 @@ export function IncomeList() {
           </SelectContent>
         </Select>
       </div>
-      <Dialog open={open} onOpenChange={(o) => (setOpen(o), !o && resetForm())}>
+      <Dialog
+        open={open}
+        onOpenChange={(o) => {
+          setOpen(o);
+          if (!o) resetForm();
+        }}
+      >
         <DialogTrigger asChild>
           <Button>
             <Plus className="h-4 w-4 mr-2" />

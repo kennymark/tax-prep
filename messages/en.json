@@ -80,6 +80,10 @@
     "expensesByCategory": "Expenses by Category",
     "noIncome": "No income in this period",
     "noExpenses": "No expenses in this period",
+    "category": "Category",
+    "amount": "Amount",
+    "reportNotFound": "Report not found or link is no longer public",
+    "period": "Period",
     "month": "Month",
     "quarter": "Quarter",
     "year": "Year"
@@ -102,14 +106,71 @@
   "settings": {
     "title": "Settings",
     "subtitle": "Your business details — used on invoices and PDF exports",
+    "businessInfoTitle": "Business information",
+    "businessInfoSubtitle": "This appears on your PDF exports and invoices.",
     "businessName": "Business name",
     "nie": "NIE / NIF",
     "address": "Address",
     "city": "City",
     "postalCode": "Postal code",
     "country": "Country",
+    "businessNamePlaceholder": "Your business or trading name",
+    "niePlaceholder": "e.g. X1234567L",
+    "addressPlaceholder": "Street and number",
     "saveSettings": "Save settings",
     "saved": "Settings saved",
     "failed": "Failed to save settings"
+  },
+  "home": {
+    "subtitle": "Manage your income, expenses, and tax preparation as a Spanish autónomo. Track Modelo 130, IVA, and generate reports.",
+    "signIn": "Sign In",
+    "signUp": "Sign Up"
+  },
+  "auth": {
+    "signInTitle": "Sign In",
+    "signInSubtitle": "Enter your credentials to access your account",
+    "email": "Email",
+    "password": "Password",
+    "signInButton": "Sign In",
+    "signingIn": "Signing in...",
+    "noAccount": "Don't have an account?",
+    "signUpLink": "Sign up",
+    "forgotPasswordLink": "Forgot password?",
+    "resetSuccess": "Password reset successfully. You can sign in now.",
+
+    "signUpTitle": "Create Account",
+    "signUpSubtitle": "Sign up to start managing your finances",
+    "name": "Name",
+    "namePlaceholder": "Your name",
+    "creatingAccount": "Creating account...",
+    "alreadyHaveAccount": "Already have an account?",
+    "signInLink": "Sign in",
+
+    "forgotTitle": "Forgot Password",
+    "forgotSubtitle": "Enter your email to receive a password reset link",
+    "sendResetLink": "Send reset link",
+    "sendingLink": "Sending link...",
+    "forgotSuccess": "If an account exists for this email, a reset link has been sent.",
+    "rememberedPassword": "Remembered your password?",
+
+    "resetTitle": "Reset Password",
+    "resetSubtitle": "Choose a new password for your account",
+    "newPassword": "New password",
+    "resetButton": "Reset password",
+    "resettingPassword": "Resetting password...",
+    "resetInvalidOrExpired": "This reset link is invalid or has expired.",
+    "resetMissingToken": "Reset token is missing or invalid.",
+    "backToSignIn": "Back to"
+  },
+  "dashboardPage": {
+    "title": "Dashboard",
+    "reportIncomeExpenses": "Report income & expenses"
+  },
+  "sidebar": {
+    "tagline": "Finance for Autónomos",
+    "menu": "Menu",
+    "toggleTheme": "Toggle theme",
+    "lightMode": "Light mode",
+    "darkMode": "Dark mode"
   }
 }

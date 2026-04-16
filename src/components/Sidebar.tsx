@@ -73,6 +73,7 @@ export function Sidebar() {
   const { theme, setTheme } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
   const tNav = useTranslations("nav");
+  const tSidebar = useTranslations("sidebar");
 
   return (
     <>
@@ -82,7 +83,7 @@ export function Sidebar() {
         <Link href="/dashboard" className="font-semibold text-lg tracking-tight text-sidebar-foreground hover:text-primary transition-colors">
           Tax Prep
         </Link>
-        <p className="text-xs text-muted-foreground mt-1">Finance for Autónomos</p>
+        <p className="text-xs text-muted-foreground mt-1">{tSidebar("tagline")}</p>
       </div>
       <nav className="flex-1 p-4 space-y-1">
         <NavLinks pathname={pathname} />
@@ -97,17 +98,17 @@ export function Sidebar() {
             size="icon"
             className="shrink-0 relative"
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            title={theme === "dark" ? "Light mode" : "Dark mode"}
+            title={theme === "dark" ? tSidebar("lightMode") : tSidebar("darkMode")}
           >
             <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
             <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-            <span className="sr-only">Toggle theme</span>
+            <span className="sr-only">{tSidebar("toggleTheme")}</span>
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" className="flex-1 justify-start">
                 <Menu className="h-4 w-4 mr-2" />
-                Menu
+                {tSidebar("menu")}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-56">
@@ -144,7 +145,7 @@ export function Sidebar() {
               }}
             >
               {theme === "dark" ? <Sun className="h-4 w-4 mr-2" /> : <Moon className="h-4 w-4 mr-2" />}
-              Toggle theme
+              {tSidebar("toggleTheme")}
             </Button>
             <Button
               variant="ghost"

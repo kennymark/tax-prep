@@ -16,8 +16,10 @@ import {
 } from "@/components/ui/select";
 import { formatCurrency } from "@/lib/pdf";
 import { exportTaxPdf } from "@/lib/export-pdf";
+import { useTranslations } from "next-intl";
 
 export function TaxList() {
+  const tCommon = useTranslations("common");
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const [quarter, setQuarter] = useState(Math.ceil((now.getMonth() + 1) / 3));
@@ -34,14 +36,14 @@ export function TaxList() {
     if (!summary) return;
     try {
       exportTaxPdf(summary, settings ?? null, { year, quarter });
-      toast.success("PDF downloaded");
+      toast.success(tCommon("pdfDownloaded"));
     } catch {
-      toast.error("Failed to generate PDF");
+      toast.error(tCommon("pdfFailed"));
     }
   };
 
   if (summary === undefined)
-    return <div className="animate-pulse">Loading...</div>;
+    return <div className="animate-pulse">{tCommon("loading")}</div>;
 
   return (
     <div className="space-y-6">

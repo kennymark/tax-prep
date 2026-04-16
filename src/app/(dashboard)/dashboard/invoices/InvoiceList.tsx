@@ -33,6 +33,7 @@ import {
 import { format } from "date-fns";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 function formatCurrency(amount: number) {
   return new Intl.NumberFormat("es-ES", {
@@ -42,6 +43,7 @@ function formatCurrency(amount: number) {
 }
 
 export function InvoiceList() {
+  const tCommon = useTranslations("common");
   const invoices = useQuery(api.invoices.list, { limit: 50 });
   const contacts = useQuery(api.contacts.list, {});
   const createInvoice = useMutation(api.invoices.create);
@@ -112,7 +114,8 @@ export function InvoiceList() {
     }
   };
 
-  if (invoices === undefined) return <div className="animate-pulse">Loading...</div>;
+  if (invoices === undefined)
+    return <div className="animate-pulse">{tCommon("loading")}</div>;
 
   return (
     <div className="space-y-4">

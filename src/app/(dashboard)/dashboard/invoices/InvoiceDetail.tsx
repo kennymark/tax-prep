@@ -20,8 +20,10 @@ import { useRef } from "react";
 import { formatCurrency } from "@/lib/pdf";
 import { exportInvoicePdf } from "@/lib/export-pdf";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 export function InvoiceDetail({ id }: { id: string }) {
+  const tCommon = useTranslations("common");
   const invoice = useQuery(api.invoices.get, {
     id: id as Id<"invoices">,
   });
@@ -43,13 +45,14 @@ export function InvoiceDetail({ id }: { id: string }) {
         },
         settings ?? null
       );
-      toast.success("PDF downloaded");
+      toast.success(tCommon("pdfDownloaded"));
     } catch {
-      toast.error("Failed to generate PDF");
+      toast.error(tCommon("pdfFailed"));
     }
   };
 
-  if (invoice === undefined) return <div className="animate-pulse">Loading...</div>;
+  if (invoice === undefined)
+    return <div className="animate-pulse">{tCommon("loading")}</div>;
   if (invoice === null) return <div>Invoice not found</div>;
 
   return (

@@ -24,8 +24,10 @@ import {
 import { Label } from "@/components/ui/label";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 export function ContactList() {
+  const tCommon = useTranslations("common");
   const [search, setSearch] = useState("");
   const contacts = useQuery(api.contacts.list, { search: search || undefined, limit: 100 });
   const createContact = useMutation(api.contacts.create);
@@ -68,7 +70,7 @@ export function ContactList() {
       }
       setOpen(false);
       resetForm();
-    } catch (err) {
+    } catch {
       toast.error("Failed to save contact");
     }
   };
@@ -100,7 +102,8 @@ export function ContactList() {
     }
   };
 
-  if (contacts === undefined) return <div className="animate-pulse">Loading...</div>;
+  if (contacts === undefined)
+    return <div className="animate-pulse">{tCommon("loading")}</div>;
 
   return (
     <div className="space-y-4">
@@ -111,7 +114,13 @@ export function ContactList() {
           onChange={(e) => setSearch(e.target.value)}
           className="max-w-sm"
         />
-        <Dialog open={open} onOpenChange={(o) => (setOpen(o), !o && resetForm())}>
+        <Dialog
+          open={open}
+          onOpenChange={(o) => {
+            setOpen(o);
+            if (!o) resetForm();
+          }}
+        >
           <DialogTrigger asChild>
             <Button>
               <Plus className="h-4 w-4 mr-2" />

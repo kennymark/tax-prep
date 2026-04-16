@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -16,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
 
 export default function ForgotPasswordPage() {
+  const t = useTranslations("auth");
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
@@ -51,9 +53,9 @@ export default function ForgotPasswordPage() {
     <div className="min-h-screen flex items-center justify-center p-4 bg-[radial-gradient(ellipse_at_top_left,var(--accent)_0%,transparent_50%)]">
       <Card className="w-full max-w-md border-border/80">
         <CardHeader>
-          <CardTitle>Forgot Password</CardTitle>
+          <CardTitle>{t("forgotTitle")}</CardTitle>
           <CardDescription>
-            Enter your email to receive a password reset link
+            {t("forgotSubtitle")}
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>
@@ -61,11 +63,11 @@ export default function ForgotPasswordPage() {
             {error && <p className="text-sm text-destructive">{error}</p>}
             {success && (
               <p className="text-sm text-emerald-600">
-                If an account exists for this email, a reset link has been sent.
+                {t("forgotSuccess")}
               </p>
             )}
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t("email")}</Label>
               <Input
                 id="email"
                 type="email"
@@ -78,12 +80,12 @@ export default function ForgotPasswordPage() {
           </CardContent>
           <CardFooter className="flex flex-col gap-4 mt-4">
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Sending link..." : "Send reset link"}
+              {loading ? t("sendingLink") : t("sendResetLink")}
             </Button>
             <p className="text-sm text-muted-foreground">
-              Remembered your password?{" "}
+              {t("rememberedPassword")}{" "}
               <Link href="/sign-in" className="text-primary underline">
-                Sign in
+                {t("signInLink")}
               </Link>
             </p>
           </CardFooter>

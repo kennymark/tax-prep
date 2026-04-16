@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePreloadedAuthQuery } from "@convex-dev/better-auth/nextjs/client";
 import type { Preloaded } from "convex/react";
-import { api } from "convex/_generated/api";
+import type { api } from "convex/_generated/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/table";
 import { format } from "date-fns";
 import { Euro } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 function formatCurrency(amount: number) {
   return new Intl.NumberFormat("es-ES", {
@@ -28,10 +29,11 @@ export function DashboardClient({
 }: {
   preloadedSummary: Preloaded<typeof api.reports.dashboardSummary>;
 }) {
-  const summary = usePreloadedAuthQuery(preloadedSummary!);
+  const summary = usePreloadedAuthQuery(preloadedSummary);
+  const tCommon = useTranslations("common");
 
   if (summary === undefined || summary === null) {
-    return <div className="animate-pulse space-y-4">Loading...</div>;
+    return <div className="animate-pulse space-y-4">{tCommon("loading")}</div>;
   }
 
   return (

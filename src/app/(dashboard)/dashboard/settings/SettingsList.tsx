@@ -6,6 +6,7 @@ import { api } from "convex/_generated/api";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -33,6 +34,8 @@ type SettingsFormValues = z.infer<typeof settingsSchema>;
 export function SettingsList() {
   const settings = useQuery(api.settings.get);
   const upsertSettings = useMutation(api.settings.upsert);
+  const t = useTranslations("settings");
+  const tCommon = useTranslations("common");
 
   const form = useForm<SettingsFormValues>({
     resolver: zodResolver(settingsSchema),
@@ -69,20 +72,21 @@ export function SettingsList() {
         postalCode: values.postalCode || undefined,
         country: values.country || undefined,
       });
-      toast.success("Settings saved");
+      toast.success(t("saved"));
     } catch {
-      toast.error("Failed to save settings");
+      toast.error(t("failed"));
     }
   };
 
-  if (settings === undefined) return <div className="animate-pulse">Loading...</div>;
+  if (settings === undefined)
+    return <div className="animate-pulse">{tCommon("loading")}</div>;
 
   return (
     <Card className="max-w-2xl">
       <CardHeader>
-        <CardTitle>Business information</CardTitle>
+        <CardTitle>{t("businessInfoTitle")}</CardTitle>
         <p className="text-sm text-muted-foreground">
-          This appears on your PDF exports and invoices.
+          {t("businessInfoSubtitle")}
         </p>
       </CardHeader>
       <CardContent>
@@ -93,9 +97,9 @@ export function SettingsList() {
               name="businessName"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Business name</FormLabel>
+                  <FormLabel>{t("businessName")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Your business or trading name" {...field} />
+                    <Input placeholder={t("businessNamePlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -106,9 +110,9 @@ export function SettingsList() {
               name="nie"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>NIE / NIF</FormLabel>
+                  <FormLabel>{t("nie")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g. X1234567L" {...field} />
+                    <Input placeholder={t("niePlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -119,9 +123,9 @@ export function SettingsList() {
               name="address"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Address</FormLabel>
+                  <FormLabel>{t("address")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Street and number" {...field} />
+                    <Input placeholder={t("addressPlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -133,9 +137,9 @@ export function SettingsList() {
                 name="city"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>City</FormLabel>
+                    <FormLabel>{t("city")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="City" {...field} />
+                      <Input placeholder={t("city")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -146,9 +150,9 @@ export function SettingsList() {
                 name="postalCode"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Postal code</FormLabel>
+                    <FormLabel>{t("postalCode")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Postal code" {...field} />
+                      <Input placeholder={t("postalCode")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -160,16 +164,16 @@ export function SettingsList() {
               name="country"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Country</FormLabel>
+                  <FormLabel>{t("country")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Country" {...field} />
+                    <Input placeholder={t("country")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
             <Button type="submit" disabled={form.formState.isSubmitting}>
-              {form.formState.isSubmitting ? "Saving..." : "Save settings"}
+              {form.formState.isSubmitting ? tCommon("saving") : t("saveSettings")}
             </Button>
           </form>
         </Form>

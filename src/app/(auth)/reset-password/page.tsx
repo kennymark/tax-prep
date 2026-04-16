@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -19,6 +20,7 @@ import { authClient } from "@/lib/auth-client";
 export default function ResetPasswordPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const t = useTranslations("auth");
   const token = searchParams.get("token");
   const invalidToken = searchParams.get("error") === "INVALID_TOKEN";
 
@@ -31,7 +33,7 @@ export default function ResetPasswordPage() {
     setError("");
 
     if (!token) {
-      setError("Reset token is missing or invalid.");
+      setError(t("resetMissingToken"));
       return;
     }
 
@@ -59,19 +61,19 @@ export default function ResetPasswordPage() {
     <div className="min-h-screen flex items-center justify-center p-4 bg-[radial-gradient(ellipse_at_top_left,var(--accent)_0%,transparent_50%)]">
       <Card className="w-full max-w-md border-border/80">
         <CardHeader>
-          <CardTitle>Reset Password</CardTitle>
-          <CardDescription>Choose a new password for your account</CardDescription>
+          <CardTitle>{t("resetTitle")}</CardTitle>
+          <CardDescription>{t("resetSubtitle")}</CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>
           <CardContent className="space-y-4">
             {invalidToken && (
               <p className="text-sm text-destructive">
-                This reset link is invalid or has expired.
+                {t("resetInvalidOrExpired")}
               </p>
             )}
             {error && <p className="text-sm text-destructive">{error}</p>}
             <div className="space-y-2">
-              <Label htmlFor="newPassword">New password</Label>
+              <Label htmlFor="newPassword">{t("newPassword")}</Label>
               <Input
                 id="newPassword"
                 type="password"
@@ -84,12 +86,12 @@ export default function ResetPasswordPage() {
           </CardContent>
           <CardFooter className="flex flex-col gap-4 mt-4">
             <Button type="submit" className="w-full" disabled={loading || !token}>
-              {loading ? "Resetting password..." : "Reset password"}
+              {loading ? t("resettingPassword") : t("resetButton")}
             </Button>
             <p className="text-sm text-muted-foreground">
-              Back to{" "}
+              {t("backToSignIn")}{" "}
               <Link href="/sign-in" className="text-primary underline">
-                Sign in
+                {t("signInLink")}
               </Link>
             </p>
           </CardFooter>

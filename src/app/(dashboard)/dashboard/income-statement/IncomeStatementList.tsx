@@ -41,6 +41,7 @@ import { INCOME_CATEGORIES, EXPENSE_CATEGORIES } from "@/lib/constants";
 import { format, startOfMonth, endOfMonth } from "date-fns";
 import { Plus, Pencil, Trash2, TrendingUp, TrendingDown, Minus, FileText } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 const NONE_CONTACT = "__none__";
 
@@ -93,13 +94,15 @@ function newExpenseRow(): ExpenseRow {
 
 export function IncomeStatementList() {
   const { isAuthenticated, isLoading } = useConvexAuth();
+  const tCommon = useTranslations("common");
   if (isLoading || !isAuthenticated) {
-    return <div className="animate-pulse p-6">Loading...</div>;
+    return <div className="animate-pulse p-6">{tCommon("loading")}</div>;
   }
   return <IncomeStatementContent />;
 }
 
 function IncomeStatementContent() {
+  const tCommon = useTranslations("common");
   const now = new Date();
   const [filterMonth, setFilterMonth] = useState<number | "all">("all");
   const [filterYear, setFilterYear] = useState(now.getFullYear());
@@ -354,7 +357,7 @@ function IncomeStatementContent() {
   };
 
   if (income === undefined || expenses === undefined) {
-    return <div className="animate-pulse">Loading...</div>;
+    return <div className="animate-pulse">{tCommon("loading")}</div>;
   }
 
   const totalIncome = income.reduce((s, i) => s + i.amount, 0);

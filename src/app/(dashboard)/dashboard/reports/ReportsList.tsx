@@ -32,6 +32,7 @@ import { format } from "date-fns";
 import { formatCurrency } from "@/lib/pdf";
 import { Plus, Send, Link2, Link2Off } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 function getReportUrl(token: string) {
   if (typeof window !== "undefined") {
@@ -41,6 +42,7 @@ function getReportUrl(token: string) {
 }
 
 export function ReportsList() {
+  const tCommon = useTranslations("common");
   const now = new Date();
   const [createOpen, setCreateOpen] = useState(false);
   const [createMonth, setCreateMonth] = useState(now.getMonth() + 1);
@@ -115,7 +117,8 @@ export function ReportsList() {
     }
   };
 
-  if (savedReports === undefined) return <div className="animate-pulse">Loading...</div>;
+  if (savedReports === undefined)
+    return <div className="animate-pulse">{tCommon("loading")}</div>;
 
   return (
     <div className="space-y-6">
