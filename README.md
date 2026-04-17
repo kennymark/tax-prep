@@ -25,6 +25,7 @@ A modern web application for managing personal and business finances, with a foc
 - **Forms**: React Hook Form
 - **Dates**: date-fns
 - **Notifications**: Sonner
+- **Internationalization**: next-intl (English/Spanish)
 
 ## Getting Started
 
@@ -90,6 +91,27 @@ If you see "This Convex deployment does not have HTTP actions enabled" when sign
 2. Add income and expense entries
 3. Create contacts for invoicing
 4. Generate invoices and view tax summaries
+
+## Internationalization (i18n)
+
+This app uses `next-intl` with two locales:
+
+- `en` (English)
+- `es` (Spanish)
+
+### How it works
+
+- Messages live in `messages/en.json` and `messages/es.json`
+- The active locale is read from the `locale` cookie
+- If no valid locale cookie exists, the app defaults to `en`
+- Users can switch language from the `LocaleSwitcher` in the UI
+
+### Add or update translations
+
+1. Add or update keys in `messages/en.json`
+2. Mirror the same keys in `messages/es.json`
+3. Use `useTranslations()` in components to read translated labels/messages
+4. Keep key names stable to avoid runtime missing-message issues
 
 ## Deployment
 
