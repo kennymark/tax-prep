@@ -1,12 +1,85 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.3.11/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.4.12/schema.json",
+  "files": {
+    "includes": ["**", "!!**/.next", "!convex/_generated", "!node_modules", "!package-lock.json"]
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true,
+      "suspicious": {
+        "noExplicitAny": "warn",
+        "noThenProperty": "off",
+        "noAssignInExpressions": "off",
+        "noPrototypeBuiltins": "off",
+        "noVar": "error"
+      },
+      "performance": {
+        "noDelete": "off"
+      },
+      "a11y": {
+        "noSvgWithoutTitle": "off"
+      },
+      "security": {
+        "noDangerouslySetInnerHtml": "off"
+      },
+      "complexity": {
+        "useLiteralKeys": "off",
+        "noUselessFragments": "off",
+        "noStaticOnlyClass": "off",
+        "noBannedTypes": "off",
+        "noForEach": "off"
+      },
+      "correctness": {
+        "useExhaustiveDependencies": "off",
+        "noChildrenProp": "off",
+        "noConstAssign": "error",
+        "noUnreachable": "error",
+        "useHookAtTopLevel": "off",
+        "noVoidTypeReturn": "warn"
+      },
+      "style": {
+        "noUnusedTemplateLiteral": "off",
+        "useDefaultParameterLast": "off",
+        "useSelfClosingElements": "off",
+        "noNonNullAssertion": "off",
+        "useConst": "error",
+        "useExponentiationOperator": "off",
+        "noParameterAssign": "error",
+        "useAsConstAssertion": "error",
+        "useEnumInitializers": "error",
+        "useSingleVarDeclarator": "error",
+        "useNumberNamespace": "error",
+        "noInferrableTypes": "error",
+        "noUselessElse": "error"
+      }
+    }
+  },
   "formatter": {
-    "enabled": true
+    "enabled": true,
+    "formatWithErrors": false,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100,
+    "lineEnding": "lf"
+  },
+  "assist": {
+    "enabled": true,
+    "actions": {}
   },
   "javascript": {
     "formatter": {
+      "jsxQuoteStyle": "single",
       "quoteStyle": "single",
-      "jsxQuoteStyle": "single"
+      "attributePosition": "auto",
+      "bracketSameLine": true,
+      "semicolons": "asNeeded",
+      "lineWidth": 100
+    }
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
     }
   }
 }

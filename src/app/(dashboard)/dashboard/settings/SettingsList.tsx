@@ -1,14 +1,14 @@
-"use client";
+'use client'
 
-import { useEffect } from "react";
-import { useQuery, useMutation } from "convex/react";
-import { api } from "convex/_generated/api";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useEffect } from 'react'
+import { useQuery, useMutation } from 'convex/react'
+import { api } from 'convex/_generated/api'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import { useTranslations } from 'next-intl'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Form,
   FormControl,
@@ -16,9 +16,9 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { toast } from "sonner";
+} from '@/components/ui/form'
+import { Input } from '@/components/ui/input'
+import { toast } from 'sonner'
 
 const settingsSchema = z.object({
   businessName: z.string().optional(),
@@ -27,40 +27,40 @@ const settingsSchema = z.object({
   city: z.string().optional(),
   postalCode: z.string().optional(),
   country: z.string().optional(),
-});
+})
 
-type SettingsFormValues = z.infer<typeof settingsSchema>;
+type SettingsFormValues = z.infer<typeof settingsSchema>
 
 export function SettingsList() {
-  const settings = useQuery(api.settings.get);
-  const upsertSettings = useMutation(api.settings.upsert);
-  const t = useTranslations("settings");
-  const tCommon = useTranslations("common");
+  const settings = useQuery(api.settings.get)
+  const upsertSettings = useMutation(api.settings.upsert)
+  const t = useTranslations('settings')
+  const tCommon = useTranslations('common')
 
   const form = useForm<SettingsFormValues>({
     resolver: zodResolver(settingsSchema),
     defaultValues: {
-      businessName: "",
-      nie: "",
-      address: "",
-      city: "",
-      postalCode: "",
-      country: "Spain",
+      businessName: '',
+      nie: '',
+      address: '',
+      city: '',
+      postalCode: '',
+      country: 'Spain',
     },
-  });
+  })
 
   useEffect(() => {
-    if (settings === undefined) return;
-    if (settings === null) return;
+    if (settings === undefined) return
+    if (settings === null) return
     form.reset({
-      businessName: settings.businessName ?? "",
-      nie: settings.nie ?? "",
-      address: settings.address ?? "",
-      city: settings.city ?? "",
-      postalCode: settings.postalCode ?? "",
-      country: settings.country ?? "Spain",
-    });
-  }, [settings, form]);
+      businessName: settings.businessName ?? '',
+      nie: settings.nie ?? '',
+      address: settings.address ?? '',
+      city: settings.city ?? '',
+      postalCode: settings.postalCode ?? '',
+      country: settings.country ?? 'Spain',
+    })
+  }, [settings, form])
 
   const onSubmit = async (values: SettingsFormValues) => {
     try {
@@ -71,35 +71,32 @@ export function SettingsList() {
         city: values.city || undefined,
         postalCode: values.postalCode || undefined,
         country: values.country || undefined,
-      });
-      toast.success(t("saved"));
+      })
+      toast.success(t('saved'))
     } catch {
-      toast.error(t("failed"));
+      toast.error(t('failed'))
     }
-  };
+  }
 
-  if (settings === undefined)
-    return <div className="animate-pulse">{tCommon("loading")}</div>;
+  if (settings === undefined) return <div className='animate-pulse'>{tCommon('loading')}</div>
 
   return (
-    <Card className="max-w-2xl">
+    <Card className='max-w-2xl'>
       <CardHeader>
-        <CardTitle>{t("businessInfoTitle")}</CardTitle>
-        <p className="text-sm text-muted-foreground">
-          {t("businessInfoSubtitle")}
-        </p>
+        <CardTitle>{t('businessInfoTitle')}</CardTitle>
+        <p className='text-sm text-muted-foreground'>{t('businessInfoSubtitle')}</p>
       </CardHeader>
       <CardContent>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-6'>
             <FormField
               control={form.control}
-              name="businessName"
+              name='businessName'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("businessName")}</FormLabel>
+                  <FormLabel>{t('businessName')}</FormLabel>
                   <FormControl>
-                    <Input placeholder={t("businessNamePlaceholder")} {...field} />
+                    <Input placeholder={t('businessNamePlaceholder')} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -107,12 +104,12 @@ export function SettingsList() {
             />
             <FormField
               control={form.control}
-              name="nie"
+              name='nie'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("nie")}</FormLabel>
+                  <FormLabel>{t('nie')}</FormLabel>
                   <FormControl>
-                    <Input placeholder={t("niePlaceholder")} {...field} />
+                    <Input placeholder={t('niePlaceholder')} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -120,26 +117,26 @@ export function SettingsList() {
             />
             <FormField
               control={form.control}
-              name="address"
+              name='address'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("address")}</FormLabel>
+                  <FormLabel>{t('address')}</FormLabel>
                   <FormControl>
-                    <Input placeholder={t("addressPlaceholder")} {...field} />
+                    <Input placeholder={t('addressPlaceholder')} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
               <FormField
                 control={form.control}
-                name="city"
+                name='city'
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t("city")}</FormLabel>
+                    <FormLabel>{t('city')}</FormLabel>
                     <FormControl>
-                      <Input placeholder={t("city")} {...field} />
+                      <Input placeholder={t('city')} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -147,12 +144,12 @@ export function SettingsList() {
               />
               <FormField
                 control={form.control}
-                name="postalCode"
+                name='postalCode'
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t("postalCode")}</FormLabel>
+                    <FormLabel>{t('postalCode')}</FormLabel>
                     <FormControl>
-                      <Input placeholder={t("postalCode")} {...field} />
+                      <Input placeholder={t('postalCode')} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -161,23 +158,23 @@ export function SettingsList() {
             </div>
             <FormField
               control={form.control}
-              name="country"
+              name='country'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("country")}</FormLabel>
+                  <FormLabel>{t('country')}</FormLabel>
                   <FormControl>
-                    <Input placeholder={t("country")} {...field} />
+                    <Input placeholder={t('country')} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            <Button type="submit" disabled={form.formState.isSubmitting}>
-              {form.formState.isSubmitting ? tCommon("saving") : t("saveSettings")}
+            <Button type='submit' disabled={form.formState.isSubmitting}>
+              {form.formState.isSubmitting ? tCommon('saving') : t('saveSettings')}
             </Button>
           </form>
         </Form>
       </CardContent>
     </Card>
-  );
+  )
 }
